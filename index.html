@@ -1,0 +1,719 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>cristian.delahoz.dev — en construcción</title>
+<meta name="description" content="El sitio personal de Cristian de la Hoz está en construcción. Mientras tanto, puedes encontrarme en LinkedIn." />
+<link rel="stylesheet" href="colors_and_type.css" />
+<!-- Theme boot — set before paint to avoid flash -->
+<script>
+  (function () {
+    try {
+      var stored = localStorage.getItem('cdlh-theme');
+      if (stored === 'dark' || stored === 'light') {
+        document.documentElement.setAttribute('data-theme', stored);
+      }
+    } catch (e) {}
+  })();
+</script>
+<style>
+  /* ===========================================================
+     Page layout — "en construcción"
+     A composed, single-column editorial layout.
+     ===========================================================*/
+  html, body { min-height: 100vh; margin: 0; }
+  body {
+    display: flex;
+    flex-direction: column;
+    /* Slightly larger dot pitch on wide screens for that graph-paper feel */
+  }
+
+  /* -------- Top bar (mirrors the site's sticky nav) -------- */
+  .topbar {
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 20px;
+    padding: 14px max(20px, 6vw);
+    background: color-mix(in srgb, var(--bg) 80%, transparent);
+    backdrop-filter: blur(12px) saturate(1.1);
+    -webkit-backdrop-filter: blur(12px) saturate(1.1);
+    border-bottom: 1px solid var(--border);
+  }
+  .wordmark {
+    font-family: var(--font-mono);
+    font-size: 15px;
+    color: var(--fg-strong);
+    letter-spacing: -0.01em;
+    text-decoration: none;
+  }
+  .wordmark .prompt-glyph { color: var(--sol-cyan); }
+  .topbar .spacer { flex: 1; }
+  .status-pill {
+    display: inline-flex; align-items: center; gap: 8px;
+    padding: 5px 10px 5px 8px;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-pill);
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+    background: var(--bg-elev-1);
+  }
+  .status-pill .dot {
+    width: 7px; height: 7px; border-radius: 50%;
+    background: var(--warning);
+    box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 60%, transparent);
+    animation: pulse 2s ease-out infinite;
+  }
+  @keyframes pulse {
+    0%   { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 60%, transparent); }
+    70%  { box-shadow: 0 0 0 7px color-mix(in srgb, var(--warning) 0%, transparent); }
+    100% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--warning) 0%, transparent); }
+  }
+  .icon-btn {
+    display: inline-flex; align-items: center; gap: 6px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    padding: 6px 10px;
+    border: 1px solid var(--border-strong);
+    border-radius: var(--radius-sm);
+    color: var(--fg-muted);
+    background: transparent;
+    cursor: pointer;
+    transition: color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out);
+  }
+  .icon-btn:hover { color: var(--fg-strong); border-color: var(--fg-muted); }
+  .icon-btn:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
+  .icon-btn .glyph { font-size: 13px; line-height: 1; }
+
+  /* -------- Main stage -------- */
+  main {
+    flex: 1;
+    display: grid;
+    place-items: center;
+    padding: clamp(40px, 8vh, 96px) max(20px, 6vw) 64px;
+  }
+  .stage {
+    width: 100%;
+    max-width: 760px;
+    display: grid;
+    gap: clamp(32px, 5vh, 48px);
+  }
+
+  /* -------- Eyebrow -------- */
+  .eyebrow {
+    display: flex; align-items: center; gap: 10px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+    color: var(--fg-muted);
+  }
+  .eyebrow .rule {
+    flex: 0 0 40px; height: 1px; background: var(--border-strong);
+  }
+  .eyebrow .ver { color: var(--fg-faint); }
+
+  /* -------- Headline -------- */
+  .headline {
+    font-family: var(--font-mono);
+    font-weight: var(--weight-semibold);
+    font-size: clamp(38px, 6.4vw, 64px);
+    line-height: 1.02;
+    letter-spacing: -0.025em;
+    color: var(--fg-strong);
+    margin: 0;
+  }
+  .headline .dim { color: var(--fg-muted); font-weight: var(--weight-regular); }
+  .headline .accent { color: var(--accent); }
+  .headline .slash { color: var(--sol-cyan); }
+
+  /* The typing slot for the rotating word */
+  .rotator {
+    color: var(--sol-magenta);
+    font-weight: var(--weight-bold);
+    white-space: nowrap;
+  }
+  .rotator .caret {
+    display: inline-block;
+    width: 0.5ch;
+    height: 0.95em;
+    background: var(--fg-strong);
+    vertical-align: -0.12em;
+    margin-left: 2px;
+    animation: caret 1s steps(2) infinite;
+  }
+  @keyframes caret { 50% { opacity: 0; } }
+
+  /* -------- Lede -------- */
+  .lede {
+    font-family: var(--font-sans);
+    font-size: var(--fs-18);
+    line-height: 1.7;
+    color: var(--fg);
+    max-width: 58ch;
+  }
+  .lede em { color: var(--fg-strong); font-style: italic; }
+
+  /* -------- Build-log card -------- */
+  .buildlog {
+    background: var(--bg-inset);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    font-family: var(--font-mono);
+    font-size: var(--fs-13);
+    line-height: 1.65;
+  }
+  .buildlog .bar {
+    display: flex; align-items: center; gap: 10px;
+    padding: 10px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--fg-muted);
+    font-size: 11px;
+    letter-spacing: var(--tracking-caps);
+    text-transform: uppercase;
+  }
+  .buildlog .bar .dots { display: inline-flex; gap: 6px; }
+  .buildlog .bar .dots i {
+    width: 10px; height: 10px; border-radius: 50%;
+    background: var(--border-strong); display: inline-block;
+  }
+  .buildlog .bar .dots i:nth-child(1) { background: color-mix(in srgb, var(--danger) 70%, var(--border)); }
+  .buildlog .bar .dots i:nth-child(2) { background: color-mix(in srgb, var(--warning) 70%, var(--border)); }
+  .buildlog .bar .dots i:nth-child(3) { background: color-mix(in srgb, var(--success) 70%, var(--border)); }
+  .buildlog .bar .title { color: var(--fg-muted); margin-left: 4px; }
+  .buildlog .bar .branch { margin-left: auto; color: var(--sol-violet); }
+
+  .buildlog .body {
+    padding: 16px 18px 18px;
+    color: var(--fg-strong);
+    min-height: 220px;
+  }
+  .buildlog .body .row { display: block; }
+  .buildlog .body .mute { color: var(--fg-muted); }
+  .g { color: var(--sol-green); }
+  .y { color: var(--sol-yellow); }
+  .c { color: var(--sol-cyan); }
+  .b { color: var(--sol-blue); }
+  .v { color: var(--sol-violet); }
+  .m { color: var(--sol-magenta); }
+  .r { color: var(--sol-red); }
+
+  /* progress bar drawn with block characters */
+  .progress {
+    display: flex; align-items: baseline; gap: 12px;
+    margin-top: 6px;
+  }
+  .progress .bar-track {
+    font-family: var(--font-mono);
+    letter-spacing: 0;
+    color: var(--sol-green);
+    white-space: pre;
+  }
+  .progress .bar-track .rest { color: var(--fg-faint); }
+  .progress .pct { color: var(--fg-muted); font-size: var(--fs-12); }
+
+  /* blinking block cursor on the prompt line */
+  .prompt-line .cursor {
+    display: inline-block;
+    width: 0.55em; height: 1.05em;
+    background: var(--fg-strong);
+    vertical-align: -0.18em;
+    margin-left: 2px;
+    animation: caret 1s steps(2) infinite;
+  }
+
+  /* -------- Actions row -------- */
+  .actions {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 14px;
+  }
+  .btn {
+    display: inline-flex; align-items: center; gap: 10px;
+    padding: 13px 18px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-14);
+    letter-spacing: -0.01em;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    text-decoration: none;
+    cursor: pointer;
+    transition: background var(--dur-fast) var(--ease-out),
+                color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                transform var(--dur-fast) var(--ease-out);
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: var(--sol-base03);
+    font-weight: var(--weight-semibold);
+  }
+  .btn-primary:hover {
+    background: var(--sol-cyan);
+    color: var(--sol-base03);
+    text-decoration: none;
+  }
+  .btn-primary:active {
+    background: var(--accent-press);
+    color: var(--sol-base3);
+    transform: translateY(1px);
+  }
+
+  .btn-ghost {
+    background: transparent;
+    color: var(--fg-strong);
+    border-color: var(--border-strong);
+  }
+  .btn-ghost:hover {
+    color: var(--sol-cyan);
+    border-color: var(--sol-cyan);
+    text-decoration: none;
+  }
+  .btn .arrow { transition: transform var(--dur-fast) var(--ease-out); }
+  .btn:hover .arrow { transform: translateX(3px); }
+
+  .btn:focus-visible { outline: none; box-shadow: var(--shadow-ring); }
+
+  /* -------- Footer -------- */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 22px max(20px, 6vw);
+    display: flex; align-items: center; gap: 18px;
+    font-family: var(--font-mono);
+    font-size: var(--fs-12);
+    color: var(--fg-muted);
+    letter-spacing: -0.01em;
+  }
+  footer .copy { display: inline-flex; gap: 6px; align-items: center; }
+  footer .links { margin-left: auto; display: inline-flex; gap: 14px; }
+  footer .links a {
+    color: var(--fg-muted);
+    display: inline-flex; align-items: center; justify-content: center;
+    width: 32px; height: 32px;
+    border-radius: var(--radius-sm);
+    border: 1px solid transparent;
+    transition: color var(--dur-fast) var(--ease-out),
+                border-color var(--dur-fast) var(--ease-out),
+                background var(--dur-fast) var(--ease-out);
+  }
+  footer .links a:hover {
+    color: var(--sol-cyan);
+    border-color: var(--border);
+    background: var(--bg-elev-1);
+    text-decoration: none;
+  }
+  footer .links a svg { width: 18px; height: 18px; }
+
+  /* -------- Small screens -------- */
+  @media (max-width: 520px) {
+    .topbar { padding: 12px 18px; gap: 10px; }
+    .topbar .status-pill { display: none; }
+    main { padding: 32px 18px 48px; }
+    .stage { gap: 28px; }
+    .buildlog .body { padding: 14px; min-height: 200px; }
+    footer { padding: 18px; flex-wrap: wrap; }
+    footer .links { margin-left: 0; width: 100%; justify-content: flex-start; }
+    .btn { padding: 12px 16px; }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .caret, .cursor, .status-pill .dot { animation: none !important; }
+  }
+</style>
+</head>
+<body>
+  <!-- Top bar -->
+  <header class="topbar">
+    <a class="wordmark" href="#">
+      <span class="prompt-glyph">~</span>/cristhoz
+    </a>
+    <span class="status-pill" aria-live="polite">
+      <span class="dot" aria-hidden="true"></span>
+      en construcción
+    </span>
+    <span class="spacer"></span>
+    <button id="theme-toggle" class="icon-btn" type="button" aria-label="Cambiar tema">
+      <span class="glyph" id="theme-glyph">☾</span>
+      <span id="theme-label">dark</span>
+    </button>
+  </header>
+
+  <!-- Main -->
+  <main>
+    <section class="stage">
+      <div class="eyebrow">
+        <span class="rule" aria-hidden="true"></span>
+        <span>Cristian de la Hoz</span>
+        <span aria-hidden="true">·</span>
+        <span class="ver">v0.1.0 · 2026</span>
+      </div>
+
+      <h1 class="headline">
+        <span class="dim">&gt;</span> Construyendo un<br/>
+        espacio para un<br/>
+        <span class="rotator" aria-label="rol rotante">
+          <span id="rotator-text">frontender</span><span class="caret" aria-hidden="true"></span>
+        </span>
+      </h1>
+
+      <p class="lede">
+        Estoy levantando mi sitio personal — una vitrina y, sobre todo,
+        una <em>bitácora</em> para registrar aprendizajes, experimentos y
+        exploraciones sobre el mundo tech. Vuelve pronto; mientras tanto,
+        puedes encontrarme en LinkedIn.
+      </p>
+
+      <!-- Build log -->
+      <div class="buildlog" role="figure" aria-label="Estado de la construcción">
+        <div class="bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="title">~/cristian.delahoz.dev — zsh</span>
+          <span class="branch">⎇ main</span>
+        </div>
+        <div class="body" id="log">
+          <div class="row"><span class="g">$</span> <span>npm run build</span></div>
+          <div class="row mute">→ compilando identidad visual…</div>
+          <div class="row"><span class="g">✓</span> paleta <span class="c">solarized</span> <span class="mute">(16 colores)</span></div>
+          <div class="row"><span class="g">✓</span> tipografía <span class="c">JetBrains Mono</span> + <span class="c">DM Sans</span></div>
+          <div class="row"><span class="g">✓</span> dot pattern · <span class="mute">dark / light mode</span></div>
+          <div class="row"><span class="y">●</span> secciones <span class="mute">(inicio · acerca de · bitácora)</span></div>
+          <div class="row progress" aria-hidden="true">
+            <span class="bar-track">
+<span id="bar-fill">████████████░░░░░░░░░░░░░░░░░░░░</span>
+            </span>
+            <span class="pct" id="bar-pct">37%</span>
+          </div>
+          <div class="row" style="margin-top: 8px;">
+            <span class="mute">ETA: pronto.</span>
+          </div>
+          <div class="row prompt-line" style="margin-top: 10px;">
+            <span class="g">$</span> <span class="cursor" aria-hidden="true"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="actions">
+        <a class="btn btn-primary"
+           href="https://www.linkedin.com/in/cristian-delahoz/"
+           target="_blank" rel="noopener noreferrer">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+            <path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm1.78 13.02H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45C23.2 24 24 23.23 24 22.27V1.73C24 .77 23.2 0 22.22 0Z"/>
+          </svg>
+          encuéntrame en LinkedIn
+          <span class="arrow" aria-hidden="true">↗</span>
+        </a>
+        <a class="btn btn-ghost" href="mailto:hola@cristiandelahoz.com">
+          escríbeme <span class="mute" style="color: var(--fg-muted)">— hola@cristiandelahoz.com</span>
+        </a>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer>
+    <span class="copy">
+      <span>©</span>
+      <span id="year">2026</span>
+      <span>·</span>
+      <span>hecho con <span style="color: var(--sol-red)">♥</span> y <code style="font-size: 0.92em;">vim</code></span>
+    </span>
+    <span class="links">
+      <a href="https://github.com/" target="_blank" rel="noopener noreferrer" aria-label="GitHub">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .5A11.5 11.5 0 0 0 .5 12a11.5 11.5 0 0 0 7.86 10.92c.58.1.79-.25.79-.56 0-.28-.01-1.02-.02-2-3.2.7-3.88-1.54-3.88-1.54-.52-1.34-1.28-1.7-1.28-1.7-1.05-.72.08-.7.08-.7 1.16.08 1.77 1.2 1.77 1.2 1.03 1.78 2.7 1.26 3.36.97.1-.75.4-1.26.73-1.55-2.55-.29-5.24-1.28-5.24-5.68 0-1.26.44-2.29 1.17-3.1-.12-.3-.51-1.47.11-3.06 0 0 .96-.31 3.15 1.18a10.9 10.9 0 0 1 5.73 0c2.19-1.49 3.15-1.18 3.15-1.18.63 1.59.23 2.76.11 3.06.73.81 1.17 1.84 1.17 3.1 0 4.41-2.69 5.39-5.26 5.67.41.36.78 1.06.78 2.14 0 1.55-.01 2.8-.01 3.18 0 .31.21.67.8.56A11.5 11.5 0 0 0 23.5 12 11.5 11.5 0 0 0 12 .5Z"/></svg>
+      </a>
+      <a href="https://www.linkedin.com/in/cristian-delahoz/" target="_blank" rel="noopener noreferrer" aria-label="LinkedIn">
+        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M20.45 20.45h-3.55v-5.57c0-1.33-.02-3.04-1.85-3.04-1.85 0-2.13 1.45-2.13 2.94v5.67H9.37V9h3.41v1.56h.05c.47-.9 1.64-1.85 3.37-1.85 3.6 0 4.27 2.37 4.27 5.46v6.28ZM5.34 7.43a2.06 2.06 0 1 1 0-4.12 2.06 2.06 0 0 1 0 4.12Zm1.78 13.02H3.56V9h3.56v11.45ZM22.22 0H1.77C.79 0 0 .77 0 1.73v20.54C0 23.23.79 24 1.77 24h20.45C23.2 24 24 23.23 24 22.27V1.73C24 .77 23.2 0 22.22 0Z"/></svg>
+      </a>
+      <a href="https://instagram.com/" target="_blank" rel="noopener noreferrer" aria-label="Instagram">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <rect x="3" y="3" width="18" height="18" rx="5"/>
+          <circle cx="12" cy="12" r="4"/>
+          <circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/>
+        </svg>
+      </a>
+    </span>
+  </footer>
+
+<script>
+/* ============================================================
+   Tweakable defaults — host rewrites this JSON on disk.
+   ============================================================ */
+const TWEAK_DEFAULTS = /*EDITMODE-BEGIN*/{
+  "roles": "frontender, backender, vibe coder, software engineer",
+  "tagline": "Estoy construyendo mi sitio personal — un espacio donde documentaré aprendizajes, experimentos y exploraciones del mundo tech. Hay cosas interesantes en camino. Vuelve pronto; mientras tanto, puedes encontrarme en LinkedIn.",
+  "progress": 2,
+  "headlineStyle": "yellow",
+  "density": "compact"
+}/*EDITMODE-END*/;
+
+let TWEAKS = { ...TWEAK_DEFAULTS };
+
+/* ============================================================
+   THEME TOGGLE — prefers-color-scheme + manual override
+   ============================================================ */
+const themeBtn = document.getElementById('theme-toggle');
+const themeGlyph = document.getElementById('theme-glyph');
+const themeLabel = document.getElementById('theme-label');
+
+function currentTheme() {
+  const explicit = document.documentElement.getAttribute('data-theme');
+  if (explicit) return explicit;
+  return matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark';
+}
+function renderThemeBtn() {
+  const t = currentTheme();
+  if (t === 'dark') { themeGlyph.textContent = '☾'; themeLabel.textContent = 'dark'; }
+  else              { themeGlyph.textContent = '☀'; themeLabel.textContent = 'light'; }
+}
+themeBtn.addEventListener('click', () => {
+  const next = currentTheme() === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  try { localStorage.setItem('cdlh-theme', next); } catch (e) {}
+  renderThemeBtn();
+});
+matchMedia('(prefers-color-scheme: light)').addEventListener('change', renderThemeBtn);
+renderThemeBtn();
+
+/* ============================================================
+   TYPING ROTATOR — habilidades técnicas
+   ============================================================ */
+const rotatorEl = document.getElementById('rotator-text');
+let roles = TWEAK_DEFAULTS.roles.split(',').map(s => s.trim()).filter(Boolean);
+let roleIdx = 0;
+
+function typeRotator() {
+  if (!roles.length) return;
+  const word = roles[roleIdx % roles.length];
+  let i = 0;
+  rotatorEl.textContent = '';
+
+  function typeStep() {
+    if (i <= word.length) {
+      rotatorEl.textContent = word.slice(0, i);
+      i++;
+      setTimeout(typeStep, 80 + Math.random() * 40);
+    } else {
+      setTimeout(eraseStep, 1800);
+    }
+  }
+  function eraseStep() {
+    const cur = rotatorEl.textContent;
+    if (cur.length > 0) {
+      rotatorEl.textContent = cur.slice(0, -1);
+      setTimeout(eraseStep, 40);
+    } else {
+      roleIdx++;
+      setTimeout(typeRotator, 220);
+    }
+  }
+  typeStep();
+}
+
+function restartRotator() {
+  roles = (TWEAKS.roles || '').split(',').map(s => s.trim()).filter(Boolean);
+  if (!roles.length) roles = ['frontender'];
+  roleIdx = 0;
+  // reset — the existing loop will pick up new `roles` on next cycle,
+  // but set the first word immediately for snappy feedback
+  rotatorEl.textContent = '';
+}
+
+typeRotator();
+
+/* ============================================================
+   PROGRESS BAR — block characters, updated from tweak
+   ============================================================ */
+const barFill = document.getElementById('bar-fill');
+const barPct  = document.getElementById('bar-pct');
+const BAR_CELLS = 32;
+function renderProgress(pct) {
+  pct = Math.max(0, Math.min(100, Number(pct) || 0));
+  const filled = Math.round((pct / 100) * BAR_CELLS);
+  const rest   = BAR_CELLS - filled;
+  barFill.innerHTML =
+    '█'.repeat(filled) +
+    '<span class="rest">' + '░'.repeat(rest) + '</span>';
+  barPct.textContent = pct + '%';
+}
+renderProgress(TWEAKS.progress);
+
+/* ============================================================
+   YEAR
+   ============================================================ */
+document.getElementById('year').textContent = new Date().getFullYear();
+
+/* ============================================================
+   TWEAKS — edit-mode panel
+   ============================================================ */
+(function () {
+  // Order matters: register listener BEFORE announcing availability
+  let panel = null;
+
+  function applyTweaks() {
+    // roles
+    restartRotator();
+    // tagline
+    const lede = document.querySelector('.lede');
+    if (lede && TWEAKS.tagline != null) lede.innerHTML = TWEAKS.tagline;
+    // progress
+    renderProgress(TWEAKS.progress);
+    // density
+    document.documentElement.style.setProperty(
+      '--stage-gap',
+      TWEAKS.density === 'compact' ? '24px' : '40px'
+    );
+    const stage = document.querySelector('.stage');
+    if (stage) stage.style.gap = TWEAKS.density === 'compact' ? '24px' : 'clamp(32px, 5vh, 48px)';
+
+    // headline style
+    const rotator = document.querySelector('.rotator');
+    if (rotator) {
+      if (TWEAKS.headlineStyle === 'blue') rotator.style.color = 'var(--accent)';
+      else if (TWEAKS.headlineStyle === 'cyan') rotator.style.color = 'var(--sol-cyan)';
+      else if (TWEAKS.headlineStyle === 'yellow') rotator.style.color = 'var(--sol-yellow)';
+      else rotator.style.color = 'var(--sol-magenta)';
+    }
+  }
+
+  function saveEdits(edits) {
+    Object.assign(TWEAKS, edits);
+    applyTweaks();
+    try {
+      window.parent.postMessage({ type: '__edit_mode_set_keys', edits }, '*');
+    } catch (e) {}
+  }
+
+  function buildPanel() {
+    if (panel) return panel;
+    panel = document.createElement('div');
+    panel.id = 'tweaks-panel';
+    panel.setAttribute('role', 'dialog');
+    panel.setAttribute('aria-label', 'Tweaks');
+    panel.style.cssText = `
+      position: fixed; right: 16px; bottom: 16px; z-index: 50;
+      width: min(320px, calc(100vw - 32px));
+      background: var(--bg-elev-1);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-lg);
+      font-family: var(--font-mono);
+      color: var(--fg);
+      padding: 16px;
+      display: none;
+    `;
+    panel.innerHTML = `
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:14px;">
+        <span style="font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);">Tweaks</span>
+        <span style="flex:1;height:1px;background:var(--border);"></span>
+        <button id="tweaks-close" aria-label="Cerrar" style="background:transparent;border:0;color:var(--fg-muted);cursor:pointer;font-family:var(--font-mono);font-size:14px;">✕</button>
+      </div>
+
+      <label style="display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:6px;">roles (coma-separados)</label>
+      <input id="tw-roles" type="text" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--bg-inset);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg-strong);font-family:var(--font-mono);font-size:13px;margin-bottom:14px;" />
+
+      <label style="display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:6px;">color del rol</label>
+      <div id="tw-color" style="display:flex;gap:6px;margin-bottom:14px;"></div>
+
+      <label style="display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:6px;">progreso <span id="tw-pct-label" style="color:var(--fg-strong);float:right;"></span></label>
+      <input id="tw-progress" type="range" min="0" max="100" step="1" style="width:100%;margin-bottom:14px;accent-color:var(--accent);" />
+
+      <label style="display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:6px;">densidad</label>
+      <div id="tw-density" style="display:flex;gap:6px;margin-bottom:14px;"></div>
+
+      <label style="display:block;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--fg-muted);margin-bottom:6px;">tagline</label>
+      <textarea id="tw-tagline" rows="4" style="width:100%;box-sizing:border-box;padding:8px 10px;background:var(--bg-inset);border:1px solid var(--border);border-radius:var(--radius-sm);color:var(--fg-strong);font-family:var(--font-sans);font-size:13px;line-height:1.5;resize:vertical;"></textarea>
+    `;
+    document.body.appendChild(panel);
+
+    // wire controls
+    const q = (s) => panel.querySelector(s);
+
+    q('#tweaks-close').addEventListener('click', () => {
+      panel.style.display = 'none';
+      try { window.parent.postMessage({ type: '__deactivate_edit_mode' }, '*'); } catch (e) {}
+    });
+
+    const roles = q('#tw-roles');
+    roles.value = TWEAKS.roles;
+    roles.addEventListener('input', () => saveEdits({ roles: roles.value }));
+
+    const progress = q('#tw-progress');
+    const pctLabel = q('#tw-pct-label');
+    progress.value = TWEAKS.progress;
+    pctLabel.textContent = TWEAKS.progress + '%';
+    progress.addEventListener('input', () => {
+      pctLabel.textContent = progress.value + '%';
+      saveEdits({ progress: Number(progress.value) });
+    });
+
+    const tagline = q('#tw-tagline');
+    tagline.value = TWEAKS.tagline;
+    tagline.addEventListener('input', () => saveEdits({ tagline: tagline.value }));
+
+    // chip groups
+    function chipGroup(container, options, key) {
+      const el = q(container);
+      el.innerHTML = '';
+      options.forEach(([value, label]) => {
+        const b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = label;
+        b.dataset.value = value;
+        b.style.cssText = `
+          flex:1;padding:7px 8px;border-radius:var(--radius-sm);
+          border:1px solid var(--border); cursor:pointer;
+          background: transparent; color: var(--fg-muted);
+          font-family: var(--font-mono); font-size: 11px;
+          letter-spacing: .06em; text-transform: uppercase;
+          transition: all var(--dur-fast) var(--ease-out);
+        `;
+        b.addEventListener('click', () => {
+          saveEdits({ [key]: value });
+          paint();
+        });
+        el.appendChild(b);
+      });
+      function paint() {
+        el.querySelectorAll('button').forEach(b => {
+          const on = b.dataset.value === TWEAKS[key];
+          b.style.background = on ? 'var(--bg-inset)' : 'transparent';
+          b.style.borderColor = on ? 'var(--border-strong)' : 'var(--border)';
+          b.style.color = on ? 'var(--fg-strong)' : 'var(--fg-muted)';
+        });
+      }
+      paint();
+      return paint;
+    }
+    chipGroup('#tw-color',
+      [['magenta','magenta'],['cyan','cyan'],['blue','blue'],['yellow','yellow']],
+      'headlineStyle');
+    chipGroup('#tw-density',
+      [['comfortable','cómoda'],['compact','compacta']],
+      'density');
+
+    return panel;
+  }
+
+  window.addEventListener('message', (e) => {
+    const d = e.data || {};
+    if (d.type === '__activate_edit_mode') {
+      buildPanel();
+      panel.style.display = 'block';
+    } else if (d.type === '__deactivate_edit_mode') {
+      if (panel) panel.style.display = 'none';
+    }
+  });
+
+  // Announce availability AFTER listener is wired
+  try {
+    window.parent.postMessage({ type: '__edit_mode_available' }, '*');
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
